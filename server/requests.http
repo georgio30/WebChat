@@ -1,0 +1,67 @@
+# Manual API checks for the VS Code REST Client extension.
+# Auth uses httpOnly cookies; REST Client remembers them between requests.
+# Every POST needs an Origin header matching CLIENT_ORIGIN (CSRF protection).
+
+@api = http://localhost:3000/api
+@origin = http://localhost:5173
+
+### 1. Valid registration
+POST {{api}}/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "username": "test1", "email": "test1@mail.com", "password": "password123", "confirmPassword": "password123" }
+
+### 2. Missing field (no email)
+POST {{api}}/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "username": "test2", "password": "password123", "confirmPassword": "password123" }
+
+### 3. Duplicate username and email (send after #1, expect 409)
+POST {{api}}/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "username": "test1", "email": "test1@mail.com", "password": "password123", "confirmPassword": "password123" }
+
+### 4. Login - correct credentials (sets the wc_access and wc_refresh cookies)
+POST {{api}}/auth/login
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "test1@mail.com", "password": "password123" }
+
+### 5. Login - wrong password (expect 401)
+POST {{api}}/auth/login
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "test1@mail.com", "password": "wrongpass123" }
+
+### 6. Login - no Origin header (expect 403, CSRF check)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "test1@mail.com", "password": "password123" }
+
+### 7. /me - uses the cookie from #4 (expect 200 with user)
+GET {{api}}/auth/me
+
+### 8. Refresh - rotates the refresh cookie, new access cookie (expect 200)
+POST {{api}}/auth/refresh
+Origin: {{origin}}
+
+### 9. My conversations (expect 200)
+GET {{api}}/conversations
+
+### 10. Search users (expect 200)
+GET {{api}}/users/search?q=test
+
+### 11. Logout - revokes the session and clears cookies
+POST {{api}}/auth/logout
+Origin: {{origin}}
+
+### 12. /me after logout (expect 401)
+GET {{api}}/auth/me

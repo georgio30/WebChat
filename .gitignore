@@ -1,0 +1,48 @@
+# ---- Secrets and local settings ----
+# Every .env file holds passwords or machine-specific values. Only the
+# .env.example templates are committed.
+.env
+.env.*
+!.env.example
+*.local
+
+# ---- Dependencies ----
+node_modules/
+
+# ---- Editor history (VS Code "Local History" extension) ----
+# Holds old copies of every file, including server/.env with the real secrets
+.history/
+
+# ---- Build output and caches ----
+dist/
+dist-ssr/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.cache/
+.eslintcache
+
+# ---- Logs ----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Uploads (if file attachments are added later) ----
+uploads/
+
+# ---- Editors and OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.sw?
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Claude Code: keep shared launch config, ignore personal settings ----
+.claude/settings.local.json
